@@ -4,15 +4,11 @@ library(survey)
 library(nFactors)
 library(semTools)
 library(lavaan)
+library(dplyr)
 
 df <- read_excel("vivienda.xlsx")
 
 df <- df %>% unite("UPM", CVE_AGEB:CVE_EDO, remove = FALSE)
-
-library(survey)
-design = svydesign(id=~df$UPM,strata=~df$REGION, weights=~df$WEIGHT, data=df)
-
-
 
 
 for(i in 1:12) {
@@ -41,7 +37,7 @@ summary(nS)
 HS.model <- "juegoproblema =~ P48_1t + P48_2t + P48_3t + P48_4t + P48_5t + P48_6t + P48_7t + P48_8t + P48_9t + P48_10t + P48_11t + P48_12t"
 
 MyModel <- cfa(HS.model, data = subset.EFA, mimic = "Mplus", 
-           sampling.weights = "WEIGHT", std.ov = TRUE,estimator ="MLR")
+           sampling.weights = "df$WEIGHT", std.ov = TRUE,estimator ="MLR")
 
 summary(MyModel, fit.measures = TRUE)
 
